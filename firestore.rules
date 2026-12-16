@@ -1,0 +1,76 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Locked strictly to the authorized administrator account.
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'password'
+        && request.auth.token.email == 'teamframecipher@gmail.com';
+    }
+
+    function isValidContactPayload() {
+      let data = request.resource.data;
+      return data.keys().hasAll(['name', 'email', 'phone', 'subject', 'message', 'status'])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 120
+        && data.email is string && data.email.size() > 3 && data.email.size() <= 160
+        && data.phone is string && data.phone.size() > 0 && data.phone.size() <= 40
+        && data.subject is string && data.subject.size() > 0 && data.subject.size() <= 200
+        && data.message is string && data.message.size() >= 10 && data.message.size() <= 4000
+        && data.status == 'unread';
+    }
+
+    // Public blog posts: visitors read published+public posts; admins manage all.
+    match /blog_posts/{postId} {
+      allow read: if isAdmin()
+        || (resource.data.status == 'published' && resource.data.visibility == 'public');
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Media gallery items: public read for /media gallery, admin write.
+    match /media_gallery/{mediaId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Author profiles: public read if published, admin manage all.
+    match /author_profiles/{authorId} {
+      allow read: if isAdmin() || resource.data.status == 'published';
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Blog categories: public read, admin write.
+    match /categories/{catId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    function isValidCareerPayload() {
+      let data = request.resource.data;
+      return data.keys().hasAll(['name', 'email', 'position', 'cvFileName', 'status'])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 120
+        && data.email is string && data.email.size() > 3 && data.email.size() <= 160
+        && data.position is string && data.position.size() > 0 && data.position.size() <= 160
+        && data.cvFileName is string && data.cvFileName.size() > 0 && data.cvFileName.size() <= 200
+        && (!('cvDataUrl' in data) || (data.cvDataUrl is string && data.cvDataUrl.size() <= 750000))
+        && data.status == 'unread';
+    }
+
+    // Contact inquiries: validated public create from /contact form, admin manage.
+    match /contact_messages/{msgId} {
+      allow create: if isValidContactPayload();
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Career applications: validated public create from /career form, admin manage.
+    match /career_applications/{appId} {
+      allow create: if isValidCareerPayload();
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
