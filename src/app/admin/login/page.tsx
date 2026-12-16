@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { Lock } from "lucide-react";
 import { loginAdminWithEmail } from "@/lib/firebase";
 import Container from "@/components/ui/Container";
-import MonoEyebrow from "@/components/ui/MonoEyebrow";
 import Button from "@/components/ui/Button";
 
 export default function AdminLoginPage() {
@@ -32,14 +31,7 @@ export default function AdminLoginPage() {
     <section className="flex min-h-screen items-center bg-canvas-dark py-16 text-canvas">
       <Container>
         <div className="mx-auto max-w-md rounded-[6px] border border-surface-3 bg-surface-1 p-8">
-          <MonoEyebrow theme="dark" className="mb-4">
-            CELERO ADMIN PORTAL
-          </MonoEyebrow>
-          <h1 className="type-display-md text-canvas">Sign in to Console.</h1>
-          <p className="type-body-sm mt-2 text-ink-tertiary">
-            Use your Firebase Email &amp; Password administrator account to
-            manage blog articles and media gallery uploads.
-          </p>
+          <h1 className="type-display-md text-canvas">Sign in</h1>
 
           {error ? (
             <div
