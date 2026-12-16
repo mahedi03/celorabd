@@ -121,6 +121,17 @@ export default function Footer() {
           <p>
             © {year} {SITE_INFO.legalName}. All rights reserved.
           </p>
+          <p className="text-sm text-ink-tertiary">
+            Design and Developed by{" "}
+            <a
+              href="https://framecipher.info"
+              target="_blank"
+              rel="noopener"
+              className="font-medium text-canvas underline-offset-4 transition-colors hover:text-mint hover:underline"
+            >
+              Frame Cipher
+            </a>
+          </p>
           <p className="type-mono-eyebrow text-ink-tertiary">
             DHAKA, BANGLADESH
           </p>
